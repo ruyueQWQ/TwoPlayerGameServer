@@ -1,0 +1,96 @@
+syntax = "proto3";
+
+package com.example.twoplayer.game;
+
+// 消息类型枚举
+enum MessageType {
+  UNKNOWN = 0;
+  CONNECTION_ESTABLISHED = 1;
+  CREATE_ROOM = 2;
+  ROOM_CREATED = 3;
+  JOIN_ROOM = 4;
+  JOIN_ROOM_FAILED = 5;
+  ROOM_JOINED = 6;
+  PLAYER_UPDATE = 7;
+  PLAYER_MOVE = 8;
+  HEARTBEAT = 9;
+  HEARTBEAT_RESPONSE = 10;
+  ERROR = 11;
+  LEAVE_ROOM = 12;
+  SET_PLAYER_NAME = 13;
+  GAME_STARTED = 14;
+  GAME_ENDED = 15;
+  GAME_OVER = 16;
+}
+
+// 位置信息
+message Position {
+  float x = 1;
+  float y = 2;
+  float z = 3;
+}
+
+// 玩家信息
+message PlayerInfo {
+  string playerId = 1;
+  string playerName = 2;
+  int32 playerColor = 3;
+  Position position = 4;
+  float rotation = 5;
+  bool isReady = 6;
+}
+
+// 房间信息
+message RoomInfo {
+  string roomId = 1;
+  repeated PlayerInfo players = 2;
+  bool isGameStarted = 3;
+  int32 maxPlayers = 4;
+  int32 currentPlayers = 5;
+  int64 createdAt = 6;
+}
+
+// 玩家移动信息
+message PlayerMove {
+  Position position = 1;
+  float rotation = 2;
+  Position velocity = 3;
+  float timestamp = 4;
+}
+
+// 碰撞信息
+message CollisionInfo {
+  string playerId1 = 1;
+  string playerId2 = 2;
+  Position collisionPoint = 3;
+  Position collisionNormal = 4;
+  float impactForce = 5;
+}
+
+// 游戏结果
+message GameResult {
+  string winnerId = 1;
+  string loserId = 2;
+  int64 durationSeconds = 3;
+  string endReason = 4;
+}
+
+// 游戏消息
+message GameMessage {
+  MessageType type = 1;
+  string senderId = 2;
+  string roomId = 3;
+  string playerId = 4;
+  string playerName = 5;
+  string errorMessage = 6;
+  int64 timestamp = 7;
+  
+  oneof data {
+    Position position = 8;
+    PlayerInfo playerInfo = 9;
+    RoomInfo roomInfo = 10;
+    PlayerMove playerMove = 11;
+    CollisionInfo collisionInfo = 12;
+    GameResult gameResult = 13;
+  }
+}
