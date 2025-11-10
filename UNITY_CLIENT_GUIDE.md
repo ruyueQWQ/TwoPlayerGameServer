@@ -1,16 +1,18 @@
 # Unity 双人游戏客户端开发指南
 
 本文档提供了基于Unity开发双人联机小游戏的详细指导，包括环境配置、网络连接、游戏逻辑实现等内容。本游戏的核心玩法是两个玩家在一个平台上互相碰撞推动对方，最终将对手推出平台获胜。
-
+系统现已准备就绪，可以与Unity客户端进行集成测试。服务器支持创建房间、加入房间、实时玩家移动同步、碰撞检测和游戏结果保存等完整功能。
 ## 1. 技术架构概述
-
+mvn clean install
+mvn spring-boot:run
 ### 1.1 服务端架构
 - **后端框架**: Spring Boot + Vert.x
 - **数据持久化**: MyBatis Plus + MySQL
 - **网络通信**: WebSocket + Protobuf
 - **服务器WebSocket端口**: 8081
 - **API端口**: 8080
-
+- WebSocket服务：ws://localhost:8081/game
+- HTTP API服务： http://localhost:8080
 ### 1.2 客户端架构
 - **游戏引擎**: Unity 2021.3+ (推荐)
 - **网络通信**: WebSocket-Sharp + Protobuf for Unity
@@ -25,10 +27,31 @@
 
 ### 2.2 安装必要的包
 
-#### WebSocket-Sharp
-1. 打开Package Manager
-2. 点击左上角的+号，选择"Add package from git URL"
-3. 输入：`https://github.com/sta/websocket-sharp.git#master`
+#### WebSocket库安装（使用Unity官方支持的方法）
+
+1. **方案一：使用NuGetForUnity安装WebSocketSharp**
+   - 首先在Unity中安装NuGetForUnity包：
+     - 打开Package Manager
+     - 点击"+" > "Add package from git URL"
+     - 输入：`https://github.com/GlitchEnzo/NuGetForUnity.git`
+   - 安装完成后，在Unity菜单栏选择"NuGet" > "Manage NuGet Packages"
+   - 搜索并安装"WebSocketSharp-NonPreRelease"包
+
+2. **方案二：手动下载WebSocketSharp DLL**
+   - 从NuGet官网下载：https://www.nuget.org/packages/WebSocketSharp
+   - 下载.nupkg文件，将其重命名为.zip并解压
+   - 在lib/net45目录下找到websocket-sharp.dll
+   - 将DLL复制到Unity项目的Assets/Plugins文件夹中
+
+3. **方案三：使用现代WebSocket库 NativeWebSocket**
+   - NativeWebSocket是一个活跃维护的库，支持所有主要Unity平台
+   - 安装方法：
+     - 打开Package Manager
+     - 点击"+" > "Add package from git URL"
+     - 输入：`https://github.com/endel/NativeWebSocket.git`
+     - 如果上述方法失败，尝试：`https://github.com/endel/NativeWebSocket.git#upm`
+   - 注意：确保URL中不包含多余的空格或引号
+   - 注意：使用此库时，需要修改WebSocketManager脚本中的命名空间和API调用方式
 
 #### Protobuf for Unity
 1. 从GitHub下载最新版本的protobuf-unity：https://github.com/protocolbuffers/protobuf/releases/tag/v3.19.1
